@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.authvault.vault.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable fun tr(@StringRes id: Int) = stringResource(id)
@@ -127,7 +128,7 @@ import kotlinx.coroutines.launch
     return { work ->
         if (!busy) {
             busy = true
-            scope.launch {
+            scope.launch(Dispatchers.Main.immediate) {
                 try {
                     work()
                 } catch (e: CancellationException) {

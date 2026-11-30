@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "db": {
+    "version": 3,
+    "groups": [
+      {
+        "uuid": "89abcdef-0000-4000-abcd-0123456789ab",
+        "name": "Team"
+      }
+    ],
+    "entries": [
+      {
+        "type": "hotp",
+        "name": "Synthetic",
+        "issuer": "Lab",
+        "note": "Fixture",
+        "groups": [
+          "89abcdef-0000-4000-abcd-0123456789ab"
+        ],
+        "info": {
+          "secret": "MZXW6",
+          "algo": "SHA256",
+          "digits": 8,
+          "counter": 19
+        }
+      },
+      {
+        "type": "steam",
+        "name": "Unsupported",
+        "info": {
+          "secret": "MY",
+          "algo": "SHA1",
+          "digits": 5
+        }
+      }
+    ]
+  }
+}

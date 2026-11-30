@@ -6,11 +6,11 @@ import javax.crypto.spec.SecretKeySpec
 
 /** Accepts RFC 4648 Base32 with complete padding or with padding omitted. */
 object Base32 {
-    private const val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-    private const val maxSymbols = 4096
+    private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+    private const val MAX_SYMBOLS = 4096
 
     fun decode(input: String): ByteArray {
-        require(input.length in 2..maxSymbols)
+        require(input.length in 2..MAX_SYMBOLS)
         val length = input.indexOf('=').let { if (it < 0) input.length else it }
         require(length > 0 && length % 8 in setOf(0, 2, 4, 5, 7))
         if (length != input.length) {
@@ -44,7 +44,7 @@ object Base32 {
     }
 
     fun encode(input: ByteArray): String {
-        require(input.isNotEmpty() && input.size <= maxSymbols * 5 / 8)
+        require(input.isNotEmpty() && input.size <= MAX_SYMBOLS * 5 / 8)
         return buildString {
             var buffer = 0
             var bits = 0
@@ -53,10 +53,10 @@ object Base32 {
                 bits += 8
                 while (bits >= 5) {
                     bits -= 5
-                    append(alphabet[(buffer ushr bits) and 31])
+                    append(ALPHABET[(buffer ushr bits) and 31])
                 }
             }
-            if (bits > 0) append(alphabet[(buffer shl (5 - bits)) and 31])
+            if (bits > 0) append(ALPHABET[(buffer shl (5 - bits)) and 31])
         }
     }
 }

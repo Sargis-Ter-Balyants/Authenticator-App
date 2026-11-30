@@ -25,7 +25,7 @@ data class Account(
     val notes: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val modifiedAt: Long = createdAt,
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 1
 ) {
     init {
         require(schemaVersion == 1 && validId(id) && (folderId == null || validId(folderId)))
@@ -37,16 +37,14 @@ data class Account(
         Base32.decode(secret).fill(0)
     }
 
-    fun duplicates(other: Account): Boolean =
-        type == other.type && algorithm == other.algorithm && digits == other.digits &&
-            (type == OtpType.HOTP || period == other.period) &&
-            secret.trimEnd('=').equals(other.secret.trimEnd('='), ignoreCase = true)
+    fun duplicates(other: Account): Boolean = type == other.type && algorithm == other.algorithm && digits == other.digits &&
+        (type == OtpType.HOTP || period == other.period) &&
+        secret.trimEnd('=').equals(other.secret.trimEnd('='), ignoreCase = true)
 
     override fun toString() = "Account([redacted])"
 }
 
-internal fun validId(value: String): Boolean =
-    value.length == 36 && runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
+internal fun validId(value: String): Boolean = value.length == 36 && runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
 
 @Serializable
 data class Folder(val name: String, val id: String = UUID.randomUUID().toString()) {

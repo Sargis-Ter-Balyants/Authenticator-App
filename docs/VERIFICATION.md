@@ -1,0 +1,45 @@
+# Implementation and verification record
+
+AuthVault 1.0.0 includes the native Android application, local authenticator and migration modules, a purchase-only TypeScript service, CI workflows, publication artwork and policy drafts. The debug APK was installed and launched on Android. The release candidate requires publisher configuration, hardware testing and independent security review.
+
+## Repository and design decisions
+
+`app` owns the Android activity, navigation and session UI. `core/otp` and `core/crypto` are pure JVM modules. `data/vault` owns the Android credential prompt, key lifecycle and encrypted Room transactions. `feature/transfer` handles local documents and QR data. `core/monetization` and the `backend` TypeScript service work with purchase data. CI lives in `.github/workflows`, with signing configuration examples in `config` and listing assets in `store-listing`.
+
+Device authentication authorizes use of the local wrapping key. The portable backup uses a separate password-derived key so that another installation can restore it. The app uses wall-clock time for TOTP and elapsed time for lock deadlines. Debug and release builds have separate commerce implementations. [Architecture](ARCHITECTURE.md) · [Design decisions](DECISIONS.md) · [Threat model](THREAT_MODEL.md)
+
+## Implemented paths
+
+| Area | Implementation |
+| --- | --- |
+| Offline accounts | RFC 4226/6238, SHA1/256/512, six/eight digits, strict Base32 and URI parsing, search, favorites, folders, filtering, manual sorting, atomic HOTP and bulk actions |
+| Device vault | Keystore-authenticated wrapping of a random data key, AES-256-GCM encrypted Room records and metadata, explicit schema migration, deadlines, screen-off locking, secure windows and marked clipboard |
+| Transfer | CameraX/ZXing camera and image input, reviewed imports, individual export after fresh authentication, encrypted Argon2id backups, multi-part Google migration and supported Aegis/2FAS formats |
+| Appearance and commerce | Adaptive Compose screens, display and theme preferences, optional monthly reminders, debug purchase simulation, Play one-time product, receipt verification, UMP and settings-only banners |
+| Server | Cloud Run container, Play Developer API and Integrity, Firestore leases, encrypted purchase-token persistence, authenticated Pub/Sub updates, scheduled reconciliation and abuse controls |
+| Release | Gradle wrapper, debug APK, R8 configuration, guarded signing workflow, original launcher/Play art, reproducible screenshot fixture and publisher worksheets |
+
+## Toolchain and components
+
+The build uses JDK 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, KSP 2.3.2, minSdk 30, compile/target SDK 36 and Build Tools 36.1.0. Runtime dependencies include Compose BOM 2025.10.01, Room 2.8.4, Lifecycle 2.9.4, Hilt 2.57.2, Navigation Compose 2.9.5, DataStore 1.1.7, Biometric 1.1.0, CameraX 1.5.3, ZXing 3.5.4, Bouncy Castle 1.84, Ads 24.9.0, UMP 4.0.0, Billing 9.1.0 and Play Integrity 1.6.0. The development purchase flow test uses Turbine 1.2.1 and MockK 1.14.6. Node backend deployment uses the LTS image pinned in backend/Dockerfile, with Firestore 9.4.1, Google Auth 11.3.4 and TypeScript 5.9.3. Package-lock.json pins resolved npm dependencies.
+
+## Local commands and outcomes
+
+- `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :feature:transfer:assembleDebugAndroidTest :data:vault:assembleDebugAndroidTest :app:testDebugUnitTest :core:otp:test :core:crypto:test :core:monetization:testDebugUnitTest :feature:transfer:testDebugUnitTest ktlintCheck detekt` succeeded. Twenty-one JVM tests passed across the app, OTP, record crypto, transfer and commerce modules. The OTP tests include all ten RFC 4226 and eighteen RFC 6238 reference values.
+- The final offline `:app:assembleDebug lintDebug ktlintCheck detekt testDebugUnitTest :core:otp:test :core:crypto:test` run passed against the installed SDK. Android Lint reported zero errors and 75 warnings across the four Android modules. The per-module XML and HTML reports include the dependency and style findings.
+- `npm run check`, `npm test` and TypeScript compilation passed. Thirteen backend tests exercised synthetic purchase evidence, pending/revoked states, retries, integrity binding, rate limiting, authenticated notifications and the actual HTTP server. The production npm audit returned zero known vulnerabilities at the time of testing.
+- `adb shell am instrument` on a PIN-protected API 35 ARM64 emulator passed all six vault tests, including actual per-use device credential authorization, single-use fresh-auth grants, twelve concurrent HOTP advances, re-opening the vault, raw corruption preservation, explicit migration and transaction rollback. The 1,000-record encrypted Room test measured **2,153 ms to encrypt and insert, 493 ms to read and decrypt** in that run.
+- Two transfer instrumentation tests passed. A generated PNG decoded locally into an account yielding the expected code. Writing and reading an encrypted portable backup with 1,000 synthetic accounts took **1,711 ms and 1,343 ms**, respectively. These are individual emulator observations without low-end hardware characterization.
+- The tablet's emulated rear camera rendered a synthetic provisioning QR using `-camera-back imagefile:<fixture.jpg>`. With airplane mode enabled, the app's normal Scan QR code screen decoded the live CameraX feed, displayed the expected issuer for review, imported one selected account and displayed it on the account list. This exercised camera-frame analysis separately from the PNG import test. Autofocus and flashlight behavior on physical cameras remain unverified.
+- With airplane mode enabled, all three tablet app instrumentation tests passed. The credential journey exercised account entry, search, copy, explicit lock and PIN unlock, metadata editing, deletion, settings and Premium restore. With the background timeout set to Immediately, both Android document pickers required unlocking the vault again. The test verified that the app resumed the selected operation, saved the encrypted backup after fresh authentication and reopened it for preview. It also checked app files and the database for the synthetic account label and setup key. The other tests checked the secure-window flag and account-list rendering and search.
+- A fourth app instrumentation test passed on the tablet using a 760 × 360 dp landscape viewport and 200% font scale. It scrolled to the last of 24 synthetic accounts, searched by issuer, used the accessible Copy and Add actions, and checked that a masked eight-digit code stayed absent from the accessibility tree after copying.
+- The merged debug manifest and a release manifest using synthetic verification configuration passed `tools/audit_manifest.py`. The audit checked permission and component exposure, cleartext traffic, the ads startup provider, measurement deferral, and backup exclusions. A mutated manifest that reintroduced automatic ad initialization failed the audit. `zipalign -c -P 16 4` and `apksigner verify --verbose` passed for the final debug APK, which has one v2 signer. All sixteen packaged ELF binaries had load-segment alignment of at least 16,384 bytes. Device testing on an actual 16 KB-page configuration remains pending.
+- A phone emulator wrote an encrypted fixture. A fresh tablet emulator with independent app storage and Keystore restored the transferred file and matched the account UUID, HOTP counter and code, algorithm, folder, timestamps and customization. Both installations used synthetic data. The account-list screenshot fixtures produced 1080 × 2400 and 2560 × 1600 store images.
+- The final `:app:minifyReleaseWithR8 :app:processReleaseManifest` run passed with verification-only package, ad and URL values. The R8 mapping contained the Play billing implementation and excluded the debug purchase simulator. Invoking `:app:validatePublication` without production properties failed with the expected missing-application-ID error.
+- Android's launcher reported a 5,132 ms cold start on the fresh tablet emulator. SDK initialization, first-install conditions and emulator resource contention affect this single observation. Hardware cold-start and unlock targets require representative device benchmarks.
+
+## Publisher handoff
+
+The [debug APK](../app/build/outputs/apk/debug/app-debug.apk) is a local build output. Its SHA-256 is `75bee21fa17f802b26cb46406d3333d0b69d57a9e5f086326e2e7a53b92c12e8`. CI also makes the debug APK available as a build artifact.
+
+Production needs a permanent package ID, upload signing key, legal URLs, support address, production ad IDs, Play product, Cloud project number and verifier endpoint. The publisher must select the source license, complete the legal drafts and test actual purchases, refunds, consent, and the signed upgrade. All local testing used synthetic accounts. Play publication, cloud deployment and a production-signed bundle are pending. [Backend deployment](BACKEND_DEPLOYMENT.md) · [Release procedure](PLAY_STORE_RELEASE.md) · [Outstanding verification](KNOWN_LIMITATIONS.md)

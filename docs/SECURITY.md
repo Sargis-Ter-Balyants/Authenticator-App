@@ -1,0 +1,11 @@
+# Vault security
+
+The application requires an Android device credential before initial setup. Unlocking and fresh export authorization complete authenticated Android Keystore operations. Process recreation starts with an empty in-memory session. The host masks the foreground UI on pause, applies FLAG_SECURE and locks on screen-off or expiry of the configured background timeout. The default timeout is thirty seconds.
+
+Room stores encrypted records and the wrapped-key header in the same transactional database. The v1-to-v2 migration adds a record-kind index while preserving ciphertext. Room rejects unsupported schemas. Opening a damaged database uses an explicit corruption callback that preserves the database. Session generation checks keep an authentication result arriving after lock from reinstalling decrypted state. Each authorized edit runs on an IO dispatcher, serializes against other edits, updates its revision and publishes only after commit. Fresh-auth grants are tied to the active session and consumed by sensitive operations.
+
+A missing or invalidated Keystore key requires recovery with a portable backup. An explicitly approved recovery authenticates a new wrapping key, then commits the new records and wrapped data key together. Cancellation before commit retains prior data. Legacy platform backups and modern extraction rules exclude vault data. Deleting an entry affects this device. Backups and the website’s two-factor registration are separate.
+
+Audit the signed bundle on representative hardware. Check enrolment and device-credential changes, prompt cancellation and lockout, screen-off, process death, restored backups, low storage and encrypted database artifacts. Only synthetic fixtures belong in tests and diagnostics. [Cryptographic formats](CRYPTOGRAPHY.md) · [Threat model](THREAT_MODEL.md) · [Reporting a vulnerability](../SECURITY.md)
+
+If SQLite can still open its file and the wrapped key or an account record is unreadable, recovery can replace the contents in a single transaction after confirmation. A physically unreadable SQLite file may prevent Room from opening the database at all. Preserve the damaged installation and restore a verified portable backup on a different device or a fresh installation. Retain the original until restored accounts have been checked.

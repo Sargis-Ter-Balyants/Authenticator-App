@@ -1,0 +1,5 @@
+<resources>
+    <string name="vault_auth_title">Authenticate to open your vault</string>
+    <string name="vault_confirm_title">Confirm access to your vault</string>
+    <string name="vault_recover_title">Authorize vault recovery</string>
+</resources>

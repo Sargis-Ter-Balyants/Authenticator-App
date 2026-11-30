@@ -15,12 +15,17 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.*
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.example.authvault.transfer.DocumentSelection
+import com.example.authvault.transfer.TransferPicker
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.UUID
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     private val model: VaultModel by viewModels()
+    private val documents: DocumentSelection by viewModels()
+    lateinit var picker: TransferPicker
+        private set
     private var covered by mutableStateOf(true)
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -36,7 +41,10 @@ class MainActivity : FragmentActivity() {
     private val clearExpired = Runnable { expireClipboard() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        picker = TransferPicker(this, documents)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        window.decorView.importantForContentCapture = android.view.View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
         if (Build.VERSION.SDK_INT >= 31) window.setHideOverlayWindows(true)
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()

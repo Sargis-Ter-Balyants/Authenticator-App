@@ -22,11 +22,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.authvault.commerce.*
 import com.example.authvault.otp.*
+import com.example.authvault.transfer.TransferScreen
 
 @Composable fun VaultApp(activity: MainActivity, model: VaultModel, covered: Boolean) {
     val options by model.options.collectAsStateWithLifecycle()
     val commerce by model.commerce.state.collectAsStateWithLifecycle()
     val premium = commerce.entitlement == Entitlement.PREMIUM
+    LaunchedEffect(commerce.entitlement) {
+        if (commerce.entitlement == Entitlement.FREE && model.nightLauncherEnabled()) model.launcher(false)
+    }
     // Observe lock transitions even while stopped so sensitive composition state is disposed.
     val session by model.vault.state.collectAsState()
     VaultTheme(options, premium) {
@@ -69,9 +73,11 @@ import com.example.authvault.otp.*
 @Composable private fun Locked(activity: MainActivity, model: VaultModel) {
     var recovery by remember { mutableStateOf(false) }
     val action = rememberAction()
+    val selection by activity.picker.selection.destination.collectAsState(initial = null)
+    LaunchedEffect(selection) { if (selection == "recovery") recovery = true }
     if (recovery) {
         BackHandler { recovery = false }
-        TransferRoute("recovery", activity, model, null, { recovery = false }, { recovery = false })
+        TransferScreen("recovery", activity, model.vault, activity.picker, null, { recovery = false }, { recovery = false }, { recovery = false })
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Spacer(Modifier.height(32.dp))
@@ -90,14 +96,22 @@ import com.example.authvault.otp.*
 
 @Composable private fun Routes(activity: MainActivity, model: VaultModel, snapshot: VaultSnapshot, options: Options, premium: Boolean) {
     val nav = rememberNavController()
+    // NavHost retains destination content. Read current session data inside its destinations.
+    val currentSnapshot by rememberUpdatedState(snapshot)
+    val currentOptions by rememberUpdatedState(options)
+    val currentPremium by rememberUpdatedState(premium)
     // Only a UUID lives in this in-memory selection. No account object or secret is a navigation argument.
     var selected by remember { mutableStateOf<String?>(null) }
     val go: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
     val back: () -> Unit = { nav.popBackStack() }
     val home: () -> Unit = { nav.popBackStack("accounts", false) }
+    val pendingRoute by activity.picker.selection.destination.collectAsState(initial = null)
+    LaunchedEffect(pendingRoute) {
+        pendingRoute?.takeIf { it != "recovery" && nav.currentDestination?.route != it }?.let(go)
+    }
     NavHost(nav, "accounts") {
         composable("accounts") {
-            Accounts(activity, model, snapshot, options, premium, go, {
+            Accounts(activity, model, currentSnapshot, currentOptions, currentPremium, go, {
                 selected = it.id
                 go("edit")
             }, {
@@ -116,9 +130,9 @@ import com.example.authvault.otp.*
                 Entry(R.string.migration, R.string.migration_hint) { go("migration") }
             }
         }
-        composable("edit") { Editor(model, snapshot, snapshot.accounts.find { it.id == selected }, home) }
-        composable("settings") { SettingsScreen(activity, model, options, premium, go, back) }
-        composable("folders") { Folders(model, snapshot, back) }
+        composable("edit") { Editor(activity, model, currentSnapshot, currentSnapshot.accounts.find { it.id == selected }, home) }
+        composable("settings") { SettingsScreen(activity, model, currentOptions, currentPremium, go, back) }
+        composable("folders") { Folders(model, currentSnapshot, back) }
         composable("help") { Help(activity, back) }
         composable("about") {
             Page(R.string.about, back) {
@@ -130,7 +144,12 @@ import com.example.authvault.otp.*
         }
         composable("premium") { PremiumScreen(model.commerce, activity, back) }
         listOf("backup", "migration", "scanner", "image", "export").forEach { route ->
-            composable(route) { TransferRoute(route, activity, model, selected, back, home) }
+            composable(route) {
+                TransferScreen(route, activity, model.vault, activity.picker, selected, back, {
+                    selected = null
+                    go("edit")
+                }, home)
+            }
         }
     }
 }

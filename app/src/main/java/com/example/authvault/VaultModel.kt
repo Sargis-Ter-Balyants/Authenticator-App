@@ -32,10 +32,15 @@ class VaultModel @Inject constructor(val vault: DeviceVault, val settings: Setti
     }
     fun background() {
         handler.removeCallbacks(expire)
+        if (vault.state.value == null) return
         val delay = (options.value?.timeout ?: 0) * 1_000L
         deadline = SystemClock.elapsedRealtime() + delay
         if (delay == 0L) vault.lock() else handler.postDelayed(expire, delay)
     }
+    fun nightLauncherEnabled() = application.packageManager.getComponentEnabledSetting(
+        ComponentName(application.packageName, "com.example.authvault.NightLauncher")
+    ) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+
     fun launcher(night: Boolean) {
         val pm = application.packageManager
         val ids = listOf("VaultLauncher", "NightLauncher").map {

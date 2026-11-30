@@ -4,10 +4,12 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.authvault.commerce.SettingsAdvertising
@@ -52,7 +54,9 @@ import com.example.authvault.commerce.SettingsAdvertising
             Choice(tr(R.string.cards), options.card, listOf("tonal" to tr(R.string.rounded), "square" to tr(R.string.square), "ink" to tr(R.string.ink))) {
                 action { model.settings.choice("card", it) }
             }
-            Choice(tr(R.string.launcher), optionsLauncher(activity), listOf(false to tr(R.string.classic), true to tr(R.string.night))) { model.launcher(it) }
+            Choice(tr(R.string.launcher), model.nightLauncherEnabled(), listOf(false to tr(R.string.classic), true to tr(R.string.night))) {
+                model.launcher(it)
+            }
         }
         Entry(R.string.folders, R.string.folders_help) { nav("folders") }
         Entry(R.string.backup, R.string.backup_hint) { nav("backup") }
@@ -63,14 +67,14 @@ import com.example.authvault.commerce.SettingsAdvertising
         SettingsAdvertising(model.commerce, activity)
     }
 }
-private fun optionsLauncher(activity: MainActivity) =
-    activity.packageManager.getComponentEnabledSetting(android.content.ComponentName(activity.packageName, "com.example.authvault.NightLauncher")) ==
-        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 
-@Composable private fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+@Composable internal fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = change),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(label, Modifier.weight(1f))
-        Switch(checked, change)
+        Switch(checked, onCheckedChange = null)
     }
 }
 

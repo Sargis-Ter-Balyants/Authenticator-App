@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 4,
+  "services": [
+    {
+      "name": "Sample",
+      "secret": "MZXW6",
+      "otp": {
+        "issuer": "Company",
+        "account": "Fixture",
+        "tokenType": "TOTP",
+        "algorithm": "SHA512",
+        "digits": 8,
+        "period": 45
+      }
+    }
+  ]
+}

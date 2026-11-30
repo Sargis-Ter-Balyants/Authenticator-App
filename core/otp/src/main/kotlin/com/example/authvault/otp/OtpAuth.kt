@@ -44,7 +44,7 @@ object OtpAuth {
                 algorithm = Algorithm.valueOf((params["algorithm"] ?: "SHA1").uppercase(Locale.ROOT)),
                 digits = decimal(params["digits"] ?: "6").toIntExact(),
                 period = decimal(params["period"] ?: "30").toIntExact(),
-                counter = decimal(params["counter"] ?: "0"),
+                counter = decimal(params["counter"] ?: "0")
             )
         } catch (_: Exception) {
             // URI and enum exceptions can contain the complete input.

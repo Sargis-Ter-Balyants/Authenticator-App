@@ -8,8 +8,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.authvault.otp.*
 
-@Composable fun Editor(model: VaultModel, snapshot: VaultSnapshot, existing: Account?, back: () -> Unit) {
-    val activity = androidx.compose.ui.platform.LocalContext.current as MainActivity
+@Composable fun Editor(activity: MainActivity, model: VaultModel, snapshot: VaultSnapshot, existing: Account?, back: () -> Unit) {
     var label by remember { mutableStateOf(existing?.label.orEmpty()) }
     var issuer by remember { mutableStateOf(existing?.issuer.orEmpty()) }
     var secret by remember { mutableStateOf("") }

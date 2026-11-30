@@ -1,9 +1,15 @@
 package com.example.authvault
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.authvault.otp.*
 import java.io.File
@@ -20,18 +26,20 @@ class StoreCaptureTest {
     @Test fun renderAccountsAndSearch() {
         val snapshot = VaultSnapshot(
             listOf(
-                Account("design@example.invalid", "MZXW6", issuer = "Northstar Studio", icon = "N", favorite = true),
-                Account("team@example.invalid", "MY", issuer = "Juniper Mail", icon = "J", color = "#B1DDD3"),
-                Account("build@example.invalid", "MZXQ", issuer = "Lantern Cloud", icon = "L", color = "#D4C7F4")
+                Account("design@example.invalid", "MZXW6", issuer = "Northstar Studio", icon = "N", favorite = true, sortOrder = 0),
+                Account("team@example.invalid", "MY", issuer = "Juniper Mail", icon = "J", color = "#B1DDD3", sortOrder = 1),
+                Account("build@example.invalid", "MZXQ", issuer = "Lantern Cloud", icon = "L", color = "#D4C7F4", sortOrder = 2)
             )
         )
         ui.setContent {
             VaultTheme(Options(theme = "light"), false) {
-                androidx.compose.material3.Surface {
-                    AccountList(
-                        snapshot, Options(), false, Clock.fixed(Instant.ofEpochSecond(1700000000), ZoneOffset.UTC),
-                        {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}
-                    )
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    androidx.compose.material3.Surface(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
+                        AccountList(
+                            snapshot, Options(), false, Clock.fixed(Instant.ofEpochSecond(1700000000), ZoneOffset.UTC),
+                            {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}
+                        )
+                    }
                 }
             }
         }

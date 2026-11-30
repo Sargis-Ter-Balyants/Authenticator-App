@@ -1,0 +1,16 @@
+<resources>
+    <string name="premium_title">Lifetime Premium</string>
+    <string name="premium_detail">Remove advertising and unlock AMOLED, accent colors, launcher icons and card styles. Your vault, backups and authentication codes are included for everyone.</string>
+    <string name="premium_owned">Premium is active</string>
+    <string name="premium_buy">Buy once · %1$s</string>
+    <string name="premium_restore">Restore purchases</string>
+    <string name="premium_back">Back</string>
+    <string name="test_product">Debug purchase</string>
+    <string name="premium_pending">Payment pending. Premium activates after Google Play completes your payment and verification succeeds.</string>
+    <string name="premium_verifying">Checking your purchase…</string>
+    <string name="premium_cancel">Purchase canceled.</string>
+    <string name="premium_error">Google Play or purchase verification is unavailable. Restore purchases to try again.</string>
+    <string name="premium_privacy">Privacy policy</string>
+    <string name="premium_terms">Terms of use</string>
+    <string name="ad_choices">Advertising privacy choices</string>
+</resources>

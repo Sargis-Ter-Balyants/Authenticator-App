@@ -19,7 +19,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.authvault.otp.*
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
 fun Accounts(
@@ -266,7 +268,12 @@ fun AccountList(
                                 }
                             }
                         }
-                        CodeRow(account, ticks, options.masked, { copy(Otp.code(account, clock.instant().epochSecond)) }, { action { advance(account.id) } })
+                        CodeRow(account, ticks, options.masked, {
+                            action {
+                                val value = withContext(Dispatchers.Default) { Otp.code(account, clock.instant().epochSecond) }
+                                copy(value)
+                            }
+                        }, { action { advance(account.id) } })
                     }
                 }
             }
@@ -284,7 +291,16 @@ fun AccountList(
     var confirming by remember { mutableStateOf(false) }
     val now = ticks.value
     val moving = if (account.type == OtpType.TOTP) now / account.period else account.counter
-    val code = remember(account, moving, masked, reveal) { if (!masked || reveal) Otp.code(account, now) else "•".repeat(account.digits) }
+    val placeholder = "•".repeat(account.digits)
+    val code = key(account, moving, masked, reveal) {
+        if (masked && !reveal || now < 0) {
+            placeholder
+        } else {
+            produceState(placeholder) {
+                value = withContext(Dispatchers.Default) { Otp.code(account, now) }
+            }.value
+        }
+    }
     if (confirming) {
         Confirm(R.string.next_code, R.string.counter_hint, {
             confirming = false

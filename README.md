@@ -6,7 +6,7 @@ AuthVault is a native Android authenticator for time-based and counter-based one
 
 ## Run locally
 
-Install Android Studio with JDK 17, Android SDK Platform 36, Build Tools 35.0.0 and 36.1.0, and platform-tools. Open the repository root as a Gradle project. Configure the SDK in Android Studio or set `ANDROID_HOME`. Select the app debug variant and run it on an Android 11 or newer device with a PIN, password or pattern. Debug development uses Google test ad identifiers and a development purchase implementation.
+Install Android Studio with JDK 17, Android SDK Platform 36, Build Tools 36.1.0 and platform-tools. Open the repository root as a Gradle project. Configure the SDK in Android Studio or set `ANDROID_HOME`. Select the app debug variant and run it on an Android 11 or newer device with a PIN, password or pattern. Debug development uses Google test ad identifiers and a development purchase implementation.
 
 ```sh
 ./gradlew :app:assembleDebug

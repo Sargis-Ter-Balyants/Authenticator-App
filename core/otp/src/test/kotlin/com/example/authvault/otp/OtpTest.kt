@@ -1,6 +1,11 @@
 package com.example.authvault.otp
 
-import org.junit.Assert.*
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OtpTest {
@@ -18,7 +23,7 @@ class OtpTest {
         val values = listOf(
             listOf("94287082", "07081804", "14050471", "89005924", "69279037", "65353130"),
             listOf("46119246", "68084774", "67062674", "91819424", "90698825", "77737706"),
-            listOf("90693936", "25091201", "99943326", "93441116", "38618901", "47863826"),
+            listOf("90693936", "25091201", "99943326", "93441116", "38618901", "47863826")
         )
         val lengths = listOf(20, 32, 64)
         Algorithm.entries.forEachIndexed { i, alg ->
@@ -40,7 +45,7 @@ class OtpTest {
         }
     }
 
-    @Test fun URIContracts() {
+    @Test fun uriContracts() {
         val account = Account("a+b@service/one", "my======", "Rock & Roll", counter = Long.MAX_VALUE, type = OtpType.HOTP)
         val parsed = OtpAuth.parse(OtpAuth.format(account))
         assertEquals(account.label, parsed.label)
@@ -49,9 +54,11 @@ class OtpTest {
         assertTrue(parsed.duplicates(account))
         assertFalse(account.toString().contains("my"))
         val base = "otpauth://totp/a?secret=MY"
-        val bad = listOf(base + "&secret=MY", base + "&algorithm=unknown", base + "&period=0", base + "&period=4294967326",
+        val bad = listOf(
+            base + "&secret=MY", base + "&algorithm=unknown", base + "&period=0", base + "&period=4294967326",
             base + "#part", base.replace("totp", "hotp"), base.replace("a?", "%C0?"), base + "&counter=1",
-            base.replace("totp", "evil@totp"), base.replace("a?", "x:y?") + "&issuer=z", base.replace("otpauth:", "https:"))
+            base.replace("totp", "evil@totp"), base.replace("a?", "x:y?") + "&issuer=z", base.replace("otpauth:", "https:")
+        )
         for (url in bad) {
             val e = assertThrows(IllegalArgumentException::class.java) { OtpAuth.parse(url) }
             assertFalse(e.toString().contains("secret="))
