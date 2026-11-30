@@ -1,0 +1,20 @@
+build:
+  maxIssues: 0
+potential-bugs:
+  active: true
+  EqualsAlwaysReturnsTrueOrFalse:
+    active: true
+  EqualsWithHashCodeExist:
+    active: true
+  InvalidRange:
+    active: true
+  IteratorHasNextCallsNextMethod:
+    active: true
+  IteratorNotThrowingNoSuchElementException:
+    active: true
+  UnsafeCallOnNullableType:
+    active: true
+exceptions:
+  active: true
+  SwallowedException:
+    active: false

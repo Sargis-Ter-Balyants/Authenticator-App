@@ -1,0 +1,1 @@
+<resources><style name="VaultTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:windowLightStatusBar">false</item><item name="android:windowBackground">#101A30</item><item name="android:colorAccent">#177A74</item></style></resources>

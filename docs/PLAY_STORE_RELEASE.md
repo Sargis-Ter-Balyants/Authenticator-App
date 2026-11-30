@@ -1,0 +1,11 @@
+# Release procedure
+
+1. Select the permanent package name, publisher identity, monitored support address and source license. Configure Data Safety, advertising declarations and applicable regional consent messages for the exact SDK versions and rollout territories.
+2. Increment `versionCode` for every uploaded build and update `versionName` and CHANGELOG.md. Preserve the package ID and signing lineage. Verify an upgrade using a synthetic existing vault and a portable backup.
+3. Configure the lifetime product, AdMob IDs, Cloud Run verifier, authenticated purchase notifications and legal URLs. Use Play license testers to test a purchase, pending payment, restore, offline use, revocation, refund and acknowledgment retry.
+4. Enroll in Play App Signing. Store the upload key and its passwords in restricted CI secrets or an offline signing environment. Run the release workflow or signed local bundle command. Inspect final R8 behavior, exported components, native libraries, 16 KB alignment and split APK installation.
+5. Complete internal testing on phones and tablets, including a low-memory device and real strong biometric hardware. Verify a fresh installation and upgrade, background locking, database corruption recovery and cross-device restore before distributing to real accounts.
+6. Complete the closed testing and production access requirements shown in your Play Console account. Account eligibility affects which testing track and duration apply.
+7. Submit the production listing and begin a staged rollout. Monitor Play vitals, billing notifications and support requests. Halt a problematic rollout. Ship a fix with a higher version code and a forward-compatible data migration. Preserve the ability to read existing encrypted records and backups.
+
+Target API 36 meets the November 2026 phone/tablet Play submission target. Recheck the submission date, test account requirements, SDK policies and current disclosure forms in Play Console. [Target API guidance](https://developer.android.com/google/play/requirements/target-sdk) · [Testing access](https://support.google.com/googleplay/android-developer/answer/14151465) · [16 KB compatibility](https://developer.android.com/guide/practices/page-sizes)
